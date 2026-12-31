@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoodsLoop — Buy Free. Sell Free.</title>
+<meta name="description" content="GoodsLoop is a Nigerian marketplace to buy and sell products for free.">
+<style>
+:root{--green:#087f5b;--dark:#12372a;--pale:#e9f8f1;--bg:#f6f8f7;--text:#18221e;--muted:#68756f;--white:#fff;--line:#e0e8e3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+.nav{max-width:1100px;margin:auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:24px;font-weight:900;color:var(--green);letter-spacing:-1px}.logo span{color:var(--dark)}
+button,.btn{border:0;border-radius:12px;background:var(--green);color:white;padding:12px 16px;font-weight:700;cursor:pointer;text-decoration:none;font-size:14px}
+button:hover,.btn:hover{filter:brightness(.95)}.outline{background:white;color:var(--green);border:1px solid var(--green)}
+main{max-width:1100px;margin:0 auto;padding:22px 18px}
+.hero{background:linear-gradient(130deg,#e2f6eb,#f5fff9);border-radius:22px;padding:28px 24px;display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:center}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:0 0 12px;color:var(--dark)}.hero p{color:var(--muted);font-size:16px;line-height:1.5}
+.searchrow{display:flex;gap:8px;margin-top:18px}.searchrow input{flex:1;min-width:0}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d6e1da;border-radius:10px;background:white;font:inherit;color:var(--text)}
+.categories{display:flex;gap:9px;overflow:auto;padding:18px 0}.cat{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--dark);border-radius:999px;padding:9px 14px;cursor:pointer}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:10px 0 14px}.sectionhead h2{margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.photo{height:165px;background:#edf3ef;display:flex;align-items:center;justify-content:center;color:#8b9b92;font-size:42px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}.details{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.name{font-weight:750}.price{font-size:20px;color:var(--green);font-weight:850}.meta{font-size:12px;color:var(--muted)}.desc{font-size:13px;color:#53615a}.details .btn{margin-top:auto;text-align:center}
+.empty{padding:35px;text-align:center;color:var(--muted);background:white;border:1px dashed var(--line);border-radius:16px}
+dialog{border:0;border-radius:18px;width:min(540px,calc(100% - 24px));padding:0;box-shadow:0 20px 60px #0003}dialog::backdrop{background:#10251dcc}.modal{padding:22px}.modal h2{margin-top:0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.formgrid .full{grid-column:1/-1}.preview{display:none;max-width:100%;max-height:180px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin-top:8px}.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+footer{text-align:center;padding:28px;color:var(--muted);font-size:13px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#12372a;color:white;padding:12px 18px;border-radius:12px;display:none;z-index:5}
+@media(max-width:700px){.hero{grid-template-columns:1fr;padding:22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.photo{height:130px}.nav{padding:12px}.logo{font-size:21px}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}.photo{height:190px}.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}.searchrow{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="logo">Goods<span>Loop</span></div><button id="postTop">＋ Sell an item</button></div></header>
+<main>
+<section class="hero"><div><h1>Buy free. Sell free.<br>Keep business moving.</h1><p>Discover great deals from people and small businesses across Nigeria. Post your item for free and connect directly with sellers.</p><div class="searchrow"><input id="search" placeholder="Search phones, fashion, home items…"><button id="searchBtn">Search</button></div></div><div><div style="font-size:72px;text-align:center">🛍️</div><div style="text-align:center;color:var(--green);font-weight:800">Your next great deal is here.</div></div></section>
+<div class="categories" id="cats"><button class="cat" data-cat="">All items</button><button class="cat" data-cat="Phones">Phones</button><button class="cat" data-cat="Fashion">Fashion</button><button class="cat" data-cat="Home">Home & living</button><button class="cat" data-cat="Electronics">Electronics</button><button class="cat" data-cat="Beauty">Beauty</button><button class="cat" data-cat="Vehicles">Vehicles</button><button class="cat" data-cat="Other">Other</button></div>
+<div class="sectionhead"><h2>Latest listings</h2><span class="meta" id="count">Loading…</span></div>
+<div id="listings" class="grid"><div class="empty">Loading GoodsLoop listings…</div></div>
+</main>
+<footer>GoodsLoop • A free Nigerian buy-and-sell marketplace<br>Be careful, meet safely, and verify items before paying.</footer>
+<dialog id="modal"><form class="modal" id="productForm"><h2>Post an item for free</h2><p class="meta">Fill in the details buyers need. Your phone number is shown to interested buyers.</p><div class="formgrid">
+<div class="full"><label>Product title *</label><input name="title" required maxlength="100" placeholder="e.g. Samsung Galaxy A14"></div>
+<div><label>Price in ₦ *</label><input name="price" type="number" min="0" required placeholder="e.g. 85000"></div>
+<div><label>Category *</label><select name="category" required><option value="">Choose</option><option>Phones</option><option>Fashion</option><option>Home</option><option>Electronics</option><option>Beauty</option><option>Vehicles</option><option>Other</option></select></div>
+<div><label>Location *</label><input name="location" required maxlength="100" placeholder="City or area"></div>
+<div><label>WhatsApp/phone *</label><input name="phone" required maxlength="20" placeholder="080… or +234…"></div>
+<div class="full"><label>Product photo (optional)</label><input name="photo" id="photo" type="file" accept="image/jpeg,image/png,image/webp"><small class="meta">Choose a photo from your phone. JPG, PNG or WebP; maximum 5 MB.</small><img id="photoPreview" class="preview" alt="Selected product photo preview"></div>
+<div class="full"><label>Description</label><textarea name="description" rows="3" maxlength="1000" placeholder="Condition, size, features…"></textarea></div>
+</div><div class="actions"><button type="button" class="outline" id="cancel">Cancel</button><button type="submit">Post listing</button></div></form></dialog>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://kemhgsnpfzjcbosczycc.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_X9pxKhNcB5EX3HE7MICEHQ_NOfJCtIo";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const listings = document.getElementById('listings'), count = document.getElementById('count');
+let category = '', term = '';
+const money = n => '₦' + Number(n).toLocaleString('en-NG');
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',4000);}
+const photoInput=document.getElementById('photo'), photoPreview=document.getElementById('photoPreview');
+photoInput.addEventListener('change',()=>{const file=photoInput.files[0];if(!file){photoPreview.style.display='none';photoPreview.removeAttribute('src');return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){showToast('Choose a JPG, PNG or WebP photo under 5 MB.');photoInput.value='';photoPreview.style.display='none';return;}photoPreview.src=URL.createObjectURL(file);photoPreview.style.display='block';});
+function render(items){
+ count.textContent = `${items.length} item${items.length===1?'':'s'}`;
+ if(!items.length){listings.innerHTML='<div class="empty" style="grid-column:1/-1">No listings found yet. Be the first to post an item!</div>';return;}
+ listings.innerHTML=items.map(p=>`<article class="card"><div class="photo">${p.image?`<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" onerror="this.remove()">`:'🛍️'}</div><div class="details"><div class="name">${escapeHtml(p.title)}</div><div class="price">${money(p.price)}</div><div class="meta">📍 ${escapeHtml(p.location)} · ${escapeHtml(p.category)}</div>${p.description?`<div class="desc">${escapeHtml(p.description)}</div>`:''}<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${escapeHtml(p.phone.replace(/[^0-9]/g,''))}?text=${encodeURIComponent('Hello, I saw your '+p.title+' listing on GoodsLoop. Is it available?')}">Contact seller on WhatsApp</a></div></article>`).join('');
+}
+async function load(){
+ listings.innerHTML='<div class="empty" style="grid-column:1/-1">Loading listings…</div>';
+ let q=db.from('products').select('*').order('created_at',{ascending:false}).limit(100);
+ if(category) q=q.eq('category',category);
+ if(term) q=q.ilike('title',`%${term}%`);
+ const {data,error}=await q;
+ if(error){listings.innerHTML='<div class="empty" style="grid-column:1/-1"><strong>Database error:</strong> '+escapeHtml(error.message||'Unknown error')+'<br><small>Code: '+escapeHtml(error.code||'not provided')+'</small></div>';count.textContent='';console.error('GoodsLoop database error:',error);return;}
+ render(data||[]);
+}
+document.getElementById('postTop').onclick=()=>document.getElementById('modal').showModal();
+document.getElementById('cancel').onclick=()=>document.getElementById('modal').close();
+document.getElementById('cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.style.background=x===b?'#e9f8f1':'white');load();};
+document.getElementById('searchBtn').onclick=()=>{term=document.getElementById('search').value.trim();load();};
+document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Enter'){term=e.target.value.trim();load();}});
+document.getElementById('productForm').onsubmit=async e=>{
+ e.preventDefault();const f=new FormData(e.target);const file=photoInput.files[0];
+ const item={title:f.get('title').trim(),price:Number(f.get('price')),category:f.get('category'),location:f.get('location').trim(),phone:f.get('phone').trim(),image:null,description:f.get('description').trim()||null};
+ const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.textContent=file?'Uploading photo…':'Posting…';
+ if(file){
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){btn.disabled=false;btn.textContent='Post listing';showToast('Choose a JPG, PNG or WebP photo under 5 MB.');return;}
+   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+   const path=`${crypto.randomUUID()}.${ext}`;
+   const {error:uploadError}=await db.storage.from('product-photos').upload(path,file,{contentType:file.type,upsert:false});
+   if(uploadError){console.error(uploadError);btn.disabled=false;btn.textContent='Post listing';showToast('Photo upload failed. Check Storage permissions and try again.');return;}
+   item.image=db.storage.from('product-photos').getPublicUrl(path).data.publicUrl;
+ }
+ btn.textContent='Posting…';
+ const {error}=await db.from('products').insert(item);
+ btn.disabled=false;btn.textContent='Post listing';
+ if(error){console.error(error);showToast('Could not post listing. Please try again.');return;}
+ e.target.reset();photoPreview.style.display='none';photoPreview.removeAttribute('src');document.getElementById('modal').close();showToast('Listing posted successfully!');load();
+};
+load();
+</script>
+</body>
+</html>
